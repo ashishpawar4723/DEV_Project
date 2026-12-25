@@ -124,6 +124,8 @@ jobs:
       - name: Enable Argo CD auto-sync after images are pushed
         run: |
           set -euo pipefail
+          repo_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          echo "Configuring Argo CD source: ${repo_url} (${GITHUB_REF_NAME})"
           cluster_version="$(aws eks describe-cluster \
             --name "$EKS_CLUSTER_NAME" \
             --region "$AWS_REGION" \
@@ -144,9 +146,22 @@ jobs:
           kubectl patch application retail-store \
             --namespace argocd \
             --type merge \
-            --patch '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}'
+            --patch "$(jq -cn \
+              --arg repo_url "$repo_url" \
+              --arg revision "$GITHUB_REF_NAME" \
+              '{spec:{source:{repoURL:$repo_url,targetRevision:$revision},syncPolicy:{automated:{prune:true,selfHeal:true}}}}')"
+
+          show_application_diagnostics() {
+            kubectl get application retail-store \
+              --namespace argocd \
+              --output 'jsonpath={range .status.conditions[*]}{.type}{": "}{.message}{"\n"}{end}'
+            kubectl get application retail-store \
+              --namespace argocd \
+              --output 'jsonpath={range .status.resources[*]}{.kind}/{.name}{" sync="}{.status}{" health="}{.health.status}{" message="}{.health.message}{"\n"}{end}'
+          }
 
           deadline=$((SECONDS + 1800))
+          diagnostics_reported=false
           while true; do
             sync_status="$(kubectl get application retail-store \
               --namespace argocd \
@@ -158,8 +173,14 @@ jobs:
             if [[ "$sync_status" == "Synced" && "$health_status" == "Healthy" ]]; then
               break
             fi
+            if [[ "$health_status" == "Degraded" && "$diagnostics_reported" == "false" ]]; then
+              echo "Argo CD application is degraded; current resource diagnostics:"
+              show_application_diagnostics
+              diagnostics_reported=true
+            fi
             if (( SECONDS >= deadline )); then
               echo "Timed out waiting for the Argo CD application to become Synced and Healthy."
+              show_application_diagnostics
               exit 1
             fi
             sleep 15

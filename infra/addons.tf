@@ -198,15 +198,13 @@ resource "terraform_data" "cluster_addons" {
     cluster_name = var.cluster_name
   }
 
+  # GitOps repository settings are updated by the deployment workflow, not by reinstalling cluster add-ons.
   triggers_replace = [
     aws_eks_cluster.eks.endpoint,
     aws_eks_node_group.workers.id,
     aws_iam_role.alb_controller.arn,
     aws_vpc.eks.id,
     filesha256("${path.module}/bootstrap-addons.ps1"),
-    var.github_owner,
-    var.github_repository,
-    var.github_actions_branch,
     "1.14.0",
     "10.11.6",
     "2.0.7",
