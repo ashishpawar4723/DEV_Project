@@ -1,3 +1,5 @@
+#this is time to go
+
 name: Build and update retail store GitOps
 
 on: workflow_dispatch
