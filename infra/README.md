@@ -32,7 +32,7 @@ protected remote backend before applying.
 - A public IPv4 address from which you will run Terraform
 - An EC2 key pair in the configured AWS region if you intend to SSH to the
   bastion (the current instance configuration does not attach a key pair)
-- GitHub Actions enabled for `ExlearnTechnology/shop2`
+- GitHub Actions enabled for `ashishpawar4723/DEV_Project`
 
 The EKS public API endpoint defaults to `0.0.0.0/0`, which allows connection
 attempts from every IPv4 address on the internet. This is intentionally
@@ -132,6 +132,9 @@ Application in the `argocd` namespace. The Terraform-created EKS access entry
 currently authorizes its GitHub Actions role, not an IAM user whose keys you
 provide. Add the IAM user principal to EKS access and bind the
 `github-actions-argocd-sync` Kubernetes group before running the workflow.
+If deploying from a fork or a differently named repository, set
+`github_owner` and `github_repository` to that repository before applying
+Terraform.
 The workflow enables auto-sync only after the images are pushed and the
 image-tag commit is made. It then waits for Synced/Healthy status. Auto-sync
 remains enabled for subsequent GitOps updates. `AWS_REGION` and

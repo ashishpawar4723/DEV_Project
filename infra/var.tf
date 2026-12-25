@@ -70,7 +70,7 @@ variable "node_max_size" {
 variable "github_owner" {
   description = "GitHub user or organization that owns the Actions repository."
   type        = string
-  default     = "ExlearnTechnology"
+  default     = "ashishpawar4723"
 
   validation {
     condition     = length(trimspace(var.github_owner)) > 0
@@ -81,7 +81,7 @@ variable "github_owner" {
 variable "github_repository" {
   description = "GitHub repository name allowed to assume the ECR access role."
   type        = string
-  default     = "shop2"
+  default     = "DEV_Project"
 
   validation {
     condition     = length(trimspace(var.github_repository)) > 0

@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/ExlearnTechnology/shop2.git
+    repoURL: https://github.com/ashishpawar4723/DEV_Project.git
     targetRevision: main
     path: charts/retail-store
   destination:
